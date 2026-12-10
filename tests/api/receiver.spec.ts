@@ -13,6 +13,8 @@ const SHEETS_API_BASE = process.env.SHEETS_API_BASE ?? 'https://sheets.googleapi
 // 安全装置:本物の受け口の合言葉が入っていたら、1件も送らずに止める。
 // 本物の受け口は、本物の合言葉でしか書き込まないので、これで本物の記録を汚さない
 // 本物の合言葉そのものはコードに書かず、SHA-256 のハッシュだけを書いて比べる（リポジトリを公開しても合言葉が残らないように）
+// なお、この合言葉は秘密の値ではない（ゲームのページを開けば見える。たまたま届いた関係ない送信をはじく程度の役目）。
+// ここでは「本物に送らないための目印」として比べているだけで、秘密の値をハッシュにして守っているわけではない
 const PRODUCTION_TOKEN_SHA256 = '652934b5f841c56a8a06eeaf860100703a29303e6328ff5ee70780cbfd33773d';
 if (createHash('sha256').update(RECEIVER_TOKEN).digest('hex') === PRODUCTION_TOKEN_SHA256) {
   throw new Error('RECEIVER_TOKEN に本物の受け口の合言葉が入っています。テスト用の合言葉にしてください');
