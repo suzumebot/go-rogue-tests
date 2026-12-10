@@ -248,8 +248,10 @@ test.describe('列と値', () => {
     expect((await readRecord(request, 'battle', Number(result.row))).cpu).toBe(text);
   });
 
-  // 【確認事項】スプレッドシートが文字を勝手に変換しないか。仕様では決まっていないので、
-  // 「送ったとおりの文字が残る」を期待として書き、違ったら確認事項として扱う
+  // スプレッドシートが文字を勝手に変換しないか。
+  // 以前は仕様で決まっておらず【確認事項】としていた。このテストで4つとも化けることがわかり、
+  // 2026-12-10 に受け口を直して「文字は送ったとおりに残る」を仕様にした(docs/receiver-api.md の「値の入れ方」)。
+  // そのため【確認事項】の印を外した。期待の中身は変えていない
   const autoConvert: Array<[string, string]> = [
     ['= で始まる文字(式に化けないか)', '=1+1'],
     ['0 で始まる番号(数値に化けないか)', '0123'],
@@ -257,7 +259,7 @@ test.describe('列と値', () => {
     ['日付に見える文字(日付に化けないか)', '2026-12-09'],
   ];
   for (const [label, value] of autoConvert) {
-    test(`【確認事項】${label}は、送ったとおりの文字で残る`, async ({ request }) => {
+    test(`${label}は、送ったとおりの文字で残る`, async ({ request }) => {
       const marker = newMarker('convert');
       const result = await send(request, makeBody('battle', { ...commonData('battle', marker), cpu: value }));
       expect((await readRecord(request, 'battle', Number(result.row))).cpu).toBe(value);
