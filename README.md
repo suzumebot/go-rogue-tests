@@ -125,7 +125,7 @@ npx playwright install
 | API テスト | `npx playwright test --project=api` |
 | 結果のレポートを開く | `npx playwright show-report` |
 
-- 画面のテストは、go-rogue を隣に置いて、試作のファイルを開きます（場所は環境変数 `GAME_HTML` で変えられます）。
+- 画面のテストは、既定では `game-tests` フォルダの隣（同じ親フォルダの中）に置いた go-rogue の、`囲碁ローグライト 試作.html` を開きます（テストのコードでは `../../../go-rogue/…`）。このファイルは `Prototype/index.html` のコピーで、Git には入っていません。go-rogue をクローンして動かすときは、環境変数 `GAME_HTML` に `Prototype/index.html` の場所を指定してください。
 - API テストには、`.env.example` を写した `.env` に、テスト用の受け口の URL・合言葉と、スプレッドシートの ID・API キーを書きます。`.env` は Git に入れません。そろっていなければ、API テストは「飛ばした」になります。
 
 ## 構成
