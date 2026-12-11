@@ -194,6 +194,22 @@ test.describe('記録の種類とタブ', () => {
     expect(String(json)).toContain(marker);
   });
 
+  // 観点 B-8(2026-12-11 に作者が自動化すると決めた)
+  // 種類の名前が、JavaScript のオブジェクトがもともと持っている名前のとき。仕様では「知らない種類」なので log タブに入るはず。
+  // 受け口は COLUMNS[kind] で知っている種類かを決めているので、これらの名前は「知っている種類」と誤って判定されるおそれがある。
+  // 中身の違う3つ(toString と constructor は関数、__proto__ はオブジェクト)を、同じ手順で確かめる
+  for (const name of ['toString', 'constructor', '__proto__']) {
+    test(`種類が ${name} のときは、知らない種類として log タブに入る`, async ({ request }) => {
+      const marker = newMarker(`proto-${name}`);
+      const result = await send(request, makeBody(name, { kind: name, pid: marker }));
+      expect(result).toEqual({ ok: true, sheet: 'log' });
+      // log タブの最後の行の「種類」がその名前で、中身にこのテストの目印が入っている
+      const [, kind, , json] = await lastLogRow(request);
+      expect(kind).toBe(name);
+      expect(String(json)).toContain(marker);
+    });
+  }
+
   // 【確認事項】今の動きを記録しておくテスト。意図どおりかは未確認
   test('【確認事項】data がなく kind だけあるときは、ほぼ空の行が入る(今の動き)', async ({ request }) => {
     const result = await send(request, JSON.stringify({ token: RECEIVER_TOKEN, kind: 'battle', from: 'playwright' }));
@@ -234,6 +250,23 @@ test.describe('列と値', () => {
     expect(record.used).toBe('["normal","tsumi"]'); // 配列も JSON の文字列
     expect(record.p_moves).toBe(''); // 送らなかった項目は空欄(列はずれない)
     expect(Object.keys(record)).not.toContain('extra_field'); // 仕様にない項目の列はできない
+  });
+
+  // 観点 C-8(2026-12-11 に作者が広げると決めた)。true だけでなく false も、文字の "true"・"false" ではなく真偽値で入るか。
+  // phase2 と sealed の両方で、true と false の組み合わせを2行に分けて送る
+  test('真偽値は、true も false も真偽値のまま入る', async ({ request }) => {
+    const cases = [
+      { phase2: false, sealed: true },
+      { phase2: true, sealed: false },
+    ];
+    for (const values of cases) {
+      const marker = newMarker('bool');
+      const result = await send(request, makeBody('battle', { ...commonData('battle', marker), ...values }));
+      const record = await readRecord(request, 'battle', Number(result.row));
+      expect(record.pid).toBe(marker); // 自分が書いた行を読んでいることの確認
+      expect(record.phase2).toBe(values.phase2); // toBe は型まで比べるので、文字の "false" や空欄では通らない
+      expect(record.sealed).toBe(values.sealed);
+    }
   });
 
   test('配列の中の null は、JSON の中に null のまま残る', async ({ request }) => {
