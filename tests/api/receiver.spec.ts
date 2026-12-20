@@ -15,8 +15,13 @@ const SHEETS_API_BASE = process.env.SHEETS_API_BASE ?? 'https://sheets.googleapi
 // 本物の合言葉そのものはコードに書かず、SHA-256 のハッシュだけを書いて比べる（リポジトリを公開しても合言葉が残らないように）
 // なお、この合言葉は秘密の値ではない（ゲームのページを開けば見える。たまたま届いた関係ない送信をはじく程度の役目）。
 // ここでは「本物に送らないための目印」として比べているだけで、秘密の値をハッシュにして守っているわけではない
-const PRODUCTION_TOKEN_SHA256 = '933faf4be75fea131ee08d7ccfe46173f78d9f6a8dbf29b46a3f5f064e766951';
-if (createHash('sha256').update(RECEIVER_TOKEN).digest('hex') === PRODUCTION_TOKEN_SHA256) {
+// 1つ目は今の本物（2026-12-20 から。Unity 版が送る先）、2つ目は前の本物（ブラウザ試作が送る先）。
+// 前の値を戻してしまっても本物に送らないように、前の合言葉も残しておく（2026-12-20 作者の判断）。合言葉を変えたら、ここに足す（消さない）
+const PRODUCTION_TOKEN_SHA256 = [
+  '933faf4be75fea131ee08d7ccfe46173f78d9f6a8dbf29b46a3f5f064e766951',
+  '652934b5f841c56a8a06eeaf860100703a29303e6328ff5ee70780cbfd33773d',
+];
+if (PRODUCTION_TOKEN_SHA256.includes(createHash('sha256').update(RECEIVER_TOKEN).digest('hex'))) {
   throw new Error('RECEIVER_TOKEN に本物の受け口の合言葉が入っています。テスト用の合言葉にしてください');
 }
 
